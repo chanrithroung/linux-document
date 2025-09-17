@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Linux Commands — Developer Documentation</title>
+  <meta name="description" content="A modern, responsive documentation page for Linux commands built with pure HTML & CSS (plus tiny vanilla JS for search)."/>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Khmer:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <style>
+    /* ===== Reset ===== */
+    *,*::before,*::after{box-sizing:border-box}
+    *{margin:0}
+    html,body{height:100%}
+    body{line-height:1.5;-webkit-font-smoothing:antialiased}
+    img,svg{display:block;max-width:100%}
+    a{text-decoration:none}
+
+    /* ===== Theme ===== */
+    :root{
+      --bg:#0b0c10; --panel:#0f1117; --panel-2:#11131a; --text:#e7eaf1; --muted:#a9b0c1;
+      --brand:#5b9cff; --accent:#22d3ee; --ring:rgba(91,156,255,.38);
+      --green:#22c55e; --yellow:#f59e0b; --red:#ef4444; --radius:14px; --shadow:0 10px 30px rgba(0,0,0,.35);
+      --border: rgba(255,255,255,.08);
+      --toc-w: 280px; --container: 1200px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+    @media (prefers-color-scheme: light){
+      :root{ --bg:#f7f8fb; --panel:#ffffff; --panel-2:#f3f5f9; --text:#0f172a; --muted:#4b5563; --border:rgba(15,23,42,.12); --ring:rgba(34,211,238,.25)}
+    }
+    body{
+      font-family: 'Inter', 'Noto Sans Khmer', system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      color:var(--text); background:
+        radial-gradient(1000px 800px at 10% -10%, rgba(91,156,255,.12), transparent 45%),
+        radial-gradient(1000px 800px at 90% 0%, rgba(34,211,238,.12), transparent 45%),
+        var(--bg);
+    }
+
+    /* ===== Layout ===== */
+    .container{max-width:var(--container); margin-inline:auto; padding-inline: clamp(16px,3vw,28px)}
+    header{position:sticky; top:0; z-index:50; backdrop-filter:saturate(150%) blur(8px); border-bottom:1px solid var(--border)}
+    .nav{display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:14px 0}
+    .brand{display:flex; align-items:center; gap:.7rem; font-weight:800}
+    .brand-badge{inline-size:36px; block-size:36px; display:grid; place-items:center; border-radius:10px; background:conic-gradient(from 180deg, var(--brand), var(--accent)); box-shadow:0 10px 24px rgba(34,211,238,.35)}
+    .brand small{color:var(--muted); font-weight:600}
+
+    .main{display:grid; grid-template-columns: var(--toc-w) 1fr; gap:22px}
+    @media (max-width: 980px){ .main{grid-template-columns:1fr} nav.toc{position:relative; top:auto; height:auto} }
+
+    nav.toc{position:sticky; top:72px; align-self:start; height: calc(100dvh - 82px); overflow:auto; padding-bottom:18px}
+    .toc-panel{background:var(--panel); border:1px solid var(--border); border-radius:var(--radius); padding:14px}
+    .toc h3{font-size:1rem; margin:2px 0 8px 0}
+    .toc a{display:block; color:var(--muted); padding:.38rem .5rem; border-radius:8px}
+    .toc a:hover,.toc a.active{color:var(--text); background:rgba(255,255,255,.04)}
+
+    .content{display:grid; gap:18px}
+    .section{background:var(--panel); border:1px solid var(--border); border-radius:var(--radius); padding:20px}
+    .hero{background:linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02)); border:1px solid var(--border); border-radius:var(--radius); padding:24px}
+
+    h1{font-size:clamp(26px,3.4vw,40px); letter-spacing:-.02em}
+    h2{font-size:clamp(20px,2.6vw,28px); letter-spacing:-.01em; margin-bottom:.35rem}
+    h3{font-size:1.05rem; letter-spacing:.01em; margin:.5rem 0}
+    p{color:var(--muted)}
+
+    .kbd{font-family:var(--mono); font-weight:600; background:rgba(255,255,255,.08); padding:.1rem .45rem; border-radius:8px; border:1px solid var(--border)}
+    code{font-family:var(--mono); font-size:.92rem}
+    pre{background:var(--panel-2); border:1px solid var(--border); padding:14px; border-radius:12px; overflow:auto}
+    .grid{display:grid; gap:clamp(12px,1.8vw,18px)}
+    .grid.cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .grid.cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+    @media (max-width: 920px){ .grid.cols-2,.grid.cols-3{grid-template-columns:1fr} }
+
+    .pill{display:inline-flex; align-items:center; gap:.5rem; padding:.35rem .6rem; border-radius:999px; border:1px solid var(--border); color:var(--muted)}
+    .callout{border-left:3px solid var(--brand); background:rgba(255,255,255,.04); padding:12px; border-radius:8px}
+    .tag{display:inline-block; font-family:var(--mono); font-size:.8rem; background:rgba(255,255,255,.06); border:1px solid var(--border); border-radius:6px; padding:.15rem .45rem; color:var(--muted)}
+
+    .search{display:flex; align-items:center; gap:.6rem; background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:.6rem .8rem}
+    .search input{flex:1; background:transparent; border:0; color:var(--text); outline:none}
+    .search kbd{font-family:var(--mono); font-weight:700}
+
+    footer{color:var(--muted); padding:18px 0; margin-top:18px}
+    .ring:focus{outline:none; box-shadow:0 0 0 6px var(--ring)}
+  </style>
+</head>
+<body>
+  <!-- =================== Header =================== -->
+  <header>
+    <div class="container nav">
+      <a href="#top" class="brand ring">
+        <span class="brand-badge" aria-hidden="true"></span>
+        <div>
+          Linux Commands <small>Documentation</small>
+        </div>
+      </a>
+      <div class="search" style="inline-size: min(520px, 60vw)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M21 21l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/></svg>
+        <input id="q" type="search" placeholder="Search commands… (Press /)" aria-label="Search commands"/>
+        <kbd class="tag">/</kbd>
+      </div>
+    </div>
+  </header>
+
+  <!-- =================== Main =================== -->
+  <div class="container" style="margin-top:18px">
+    <div class="main">
+      <!-- = TOC / Sidebar = -->
+      <nav class="toc">
+        <div class="toc-panel">
+          <h3>Contents</h3>
+          <a href="#intro" class="active">Intro</a>
+          <a href="#basics">Basics</a>
+          <a href="#navigation">Navigation</a>
+          <a href="#files">Files & Directories</a>
+          <a href="#text">Text Processing</a>
+          <a href="#permissions">Users & Permissions</a>
+          <a href="#processes">Processes</a>
+          <a href="#network">Networking</a>
+          <a href="#system">System & Hardware</a>
+          <a href="#packages">Package Managers</a>
+          <a href="#archive">Archiving/Compression</a>
+          <a href="#cheats">Cheat Sheet</a>
+          <a href="#learn">Learn More</a>
+        </div>
+      </nav>
+
+      <!-- = Content = -->
+      <div class="content">
+        <section id="intro" class="hero">
+          <h1>Linux Commands — Study + Reference</h1>
+          <p style="margin:.4rem 0 1rem 0">A bilingual‑friendly documentation page with examples. <span lang="km">ឯកសារណែនាំសេចក្ដីលម្អិតអំពីពាក្យបញ្ជា Linux សម្រាប់អ្នកថ្មី និងអ្នកជំនាញ</span>.</p>
+          <div class="grid cols-3">
+            <div class="pill"><strong>Tip:</strong> Use <span class="tag">man</span> and <span class="tag">--help</span> for any command.</div>
+            <div class="pill">Copy examples then adjust paths & options.</div>
+            <div class="pill">Search above or use the sidebar to jump.</div>
+          </div>
+        </section>
+
+        <section id="basics" class="section">
+          <h2>Basics</h2>
+          <p>Essential shell actions and help.</p>
+          <pre><code>$ whoami        # your user name
+$ pwd           # print working directory
+$ clear         # clear terminal
+$ history       # show command history
+$ man ls        # manual page for ls
+$ ls --help     # quick usage help
+</code></pre>
+        </section>
+
+        <section id="navigation" class="section">
+          <h2>Navigation</h2>
+          <div class="grid cols-2">
+            <div>
+              <h3>Common</h3>
+              <pre><code>$ ls -lah                  # list with sizes & hidden
+$ cd /etc                  # change directory
+$ cd ..                    # up one level
+$ tree -L 2                # directory tree (install tree)
+$ find . -name "*.log"     # find files by name
+$ locate ssh_config        # fast lookup (updatedb)
+</code></pre>
+            </div>
+            <div>
+              <h3>Tips</h3>
+              <div class="callout">Use quotes with spaces in paths: <code>cd "My Folder"</code>. Tab‑complete paths and commands.</div>
+            </div>
+          </div>
+        </section>
+
+        <section id="files" class="section">
+          <h2>Files & Directories</h2>
+          <div class="grid cols-2">
+            <div>
+              <h3>Create / Move / Delete</h3>
+              <pre><code>$ touch notes.txt                  # create file
+$ mkdir -p projects/app/logs       # nested dirs
+$ cp source.txt dest.txt           # copy file
+$ cp -r src/ backup/               # copy directory
+$ mv old.txt archive/              # move/rename
+$ rm file.tmp                      # remove file
+$ rm -rf cache/                    # remove dir (force)
+</code></pre>
+            </div>
+            <div>
+              <h3>Inspect</h3>
+              <pre><code>$ cat file.txt                     # print
+$ less long.txt                    # page view
+$ head -n 20 app.log               # first lines
+$ tail -n 50 app.log               # last lines
+$ tail -f app.log                  # follow live
+$ stat file.txt                    # metadata
+</code></pre>
+            </div>
+          </div>
+        </section>
+
+        <section id="text" class="section">
+          <h2>Text Processing</h2>
+          <div class="grid cols-2">
+            <div>
+              <h3>Search & Filter</h3>
+              <pre><code>$ grep -R "ERROR" logs/            # recursive search
+$ grep -i "nginx" access.log       # case‑insensitive
+$ awk '{print $1}' access.log      # first column
+$ cut -d',' -f2 data.csv           # 2nd field by comma
+$ sort users.txt | uniq            # unique sorted
+$ wc -l file.txt                   # line count
+</code></pre>
+            </div>
+            <div>
+              <h3>Edit in place</h3>
+              <pre><code>$ sed 's/dev/prod/g' config.yml > config.prod.yml
+$ sed -i '1,10d' file.txt         # delete first 10 lines (GNU)
+$ tr -d '\r' < win.txt > unix.txt  # remove CR
+</code></pre>
+            </div>
+          </div>
+        </section>
+
+        <section id="permissions" class="section">
+          <h2>Users & Permissions</h2>
+          <div class="grid cols-2">
+            <div>
+              <h3>Users / Groups</h3>
+              <pre><code>$ whoami                 # current user
+$ id                     # uid/gid info
+$ groups                 # groups
+$ sudo adduser alice     # create user (Debian)
+$ sudo passwd alice      # set password
+</code></pre>
+            </div>
+            <div>
+              <h3>Ownership & Modes</h3>
+              <pre><code>$ ls -l                       # see perms
+$ chmod u+x script.sh         # add execute for user
+$ chmod 644 file.txt          # rw-r--r--
+$ chown alice:dev file.txt    # owner:group
+$ sudo visudo                  # edit sudoers safely
+</code></pre>
+            </div>
+          </div>
+        </section>
+
+        <section id="processes" class="section">
+          <h2>Process Management</h2>
+          <div class="grid cols-2">
+            <div>
+              <h3>Monitor</h3>
+              <pre><code>$ ps aux | grep nginx     # list processes
+$ top                     # live monitor
+$ htop                    # nicer top (install)
+$ uptime                  # load averages
+</code></pre>
+            </div>
+            <div>
+              <h3>Control</h3>
+              <pre><code>$ kill -TERM 1234         # graceful stop
+$ kill -9 1234            # force kill
+$ pkill -f gunicorn       # by name
+$ nice -n 10 command      # lower priority
+$ nohup cmd &             # run after logout
+</code></pre>
+            </div>
+          </div>
+        </section>
+
+        <section id="network" class="section">
+          <h2>Networking</h2>
+          <div class="grid cols-2">
+            <div>
+              <h3>Inspect & Test</h3>
+              <pre><code>$ ip a                 # interfaces (iproute2)
+$ ss -tulpn            # sockets (replaces netstat)
+$ ping -c 4 8.8.8.8    # connectivity
+$ traceroute google.com
+$ dig example.com A    # DNS lookup
+</code></pre>
+            </div>
+            <div>
+              <h3>Transfer & SSH</h3>
+              <pre><code>$ curl -I https://example.com       # headers
+$ wget URL                          # download
+$ scp file user@host:/path          # copy over SSH
+$ ssh user@host                     # login
+$ ssh -i key.pem user@ip            # login with key
+</code></pre>
+            </div>
+          </div>
+        </section>
+
+        <section id="system" class="section">
+          <h2>System & Hardware</h2>
+          <div class="grid cols-2">
+            <div>
+              <h3>Disks & FS</h3>
+              <pre><code>$ df -h                  # disk usage
+$ du -sh *               # folder sizes
+$ lsblk                  # block devices
+$ mount | column -t      # mounts
+$ sudo fdisk -l          # partitions
+</code></pre>
+            </div>
+            <div>
+              <h3>Logs & Services</h3>
+              <pre><code>$ dmesg | less                   # kernel logs
+$ journalctl -u nginx --since today   # systemd logs
+$ sudo systemctl status nginx         # service status
+$ sudo systemctl restart nginx        # restart service
+</code></pre>
+            </div>
+          </div>
+        </section>
+
+        <section id="packages" class="section">
+          <h2>Package Managers</h2>
+          <div class="grid cols-3">
+            <div>
+              <h3>Debian/Ubuntu (APT)</h3>
+              <pre><code>$ sudo apt update
+$ sudo apt install &lt;pkg&gt;
+$ apt search &lt;term&gt;
+$ apt list --installed | grep &lt;pkg&gt;
+</code></pre>
+            </div>
+            <div>
+              <h3>RHEL/Fedora (DNF/YUM)</h3>
+              <pre><code>$ sudo dnf check-update
+$ sudo dnf install &lt;pkg&gt;
+$ rpm -qi &lt;pkg&gt;
+</code></pre>
+            </div>
+            <div>
+              <h3>Arch (pacman)</h3>
+              <pre><code>$ sudo pacman -Syu
+$ sudo pacman -S &lt;pkg&gt;
+$ pacman -Qs &lt;term&gt;
+</code></pre>
+            </div>
+          </div>
+        </section>
+
+        <section id="archive" class="section">
+          <h2>Archiving & Compression</h2>
+          <pre><code>$ tar -czf app.tar.gz app/       # create gzip tar
+$ tar -xzf app.tar.gz            # extract
+$ zip -r app.zip app/            # zip folder
+$ unzip app.zip                  # unzip
+$ gzip file.txt                  # compress
+$ gunzip file.txt.gz             # decompress
+</code></pre>
+        </section>
+
+        <section id="cheats" class="section">
+          <h2>Cheat Sheet (Quick Look)</h2>
+          <div class="grid cols-3">
+            <div class="callout"><strong>Navigation</strong><br/><code>ls</code>, <code>cd</code>, <code>pwd</code>, <code>tree</code>, <code>find</code></div>
+            <div class="callout"><strong>Files</strong><br/><code>cp</code>, <code>mv</code>, <code>rm</code>, <code>mkdir</code>, <code>less</code></div>
+            <div class="callout"><strong>Text</strong><br/><code>grep</code>, <code>awk</code>, <code>sed</code>, <code>sort</code>, <code>wc</code></div>
+            <div class="callout"><strong>Processes</strong><br/><code>ps</code>, <code>top</code>, <code>kill</code>, <code>nohup</code>, <code>nice</code></div>
+            <div class="callout"><strong>Permissions</strong><br/><code>chmod</code>, <code>chown</code>, <code>sudo</code></div>
+            <div class="callout"><strong>Network</strong><br/><code>ip</code>, <code>ss</code>, <code>curl</code>, <code>wget</code>, <code>ssh</code></div>
+          </div>
+        </section>
+
+        <section id="learn" class="section">
+          <h2>Learn More</h2>
+          <p>Use <span class="tag">man &lt;command&gt;</span> for full manuals. Practice by writing small scripts:</p>
+          <pre><code>#!/usr/bin/env bash
+# backup.sh — compress a folder with date stamp
+set -euo pipefail
+SRC=${1:-project}
+TS=$(date +%Y-%m-%d_%H%M)
+tar -czf "${SRC}_${TS}.tar.gz" "$SRC" && echo "Backup created."
+</code></pre>
+          <div class="callout"><strong>Khmer • ខ្មែរ:</strong> <span lang="km">សាកល្បងប្រើពាក្យបញ្ជាទាំងនេះរៀងរាល់ថ្ងៃ ហើយកត់ត្រាកំហុស/ចម្លើយ។ កាន់តែអនុវត្ត — កាន់តែច្បាស់។</span></div>
+        </section>
+
+        <footer>
+          <small>© <span id="year">2025</span> Linux Docs • Pure HTML & CSS</small>
+        </footer>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Tiny JS: search filter + keyboard focus + active link highlight
+    const q = document.getElementById('q');
+    const sections = [...document.querySelectorAll('.section, .hero')];
+    const tocLinks = [...document.querySelectorAll('.toc a')];
+
+    // Focus search with '/'
+    window.addEventListener('keydown', (e)=>{
+      if(e.key === '/' && document.activeElement !== q){ e.preventDefault(); q.focus(); }
+    });
+
+    // Filter sections by text
+    q.addEventListener('input', ()=>{
+      const term = q.value.toLowerCase();
+      sections.forEach(sec=>{
+        const match = sec.textContent.toLowerCase().includes(term);
+        sec.style.display = match ? '' : 'none';
+      });
+    });
+
+    // Active link based on scroll
+    const observer = new IntersectionObserver(entries=>{
+      entries.forEach(entry=>{
+        if(entry.isIntersecting){
+          const id = entry.target.id;
+          tocLinks.forEach(a=>a.classList.toggle('active', a.getAttribute('href') === '#' + id));
+        }
+      })
+    }, {rootMargin: '-40% 0px -55% 0px', threshold: 0});
+
+    document.querySelectorAll('section[id]').forEach(s=>observer.observe(s));
+
+    // Year
+    document.getElementById('year').textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>
